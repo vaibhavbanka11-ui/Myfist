@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Subject & Work Ledger</title>
+    <style>
+        :root {
+            --primary: #1e3a8a;
+            --primary-light: #3b82f6;
+            --bg-color: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --success: #16a34a;
+            --danger: #dc2626;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- LOGIN SCREEN --- */
+        #login-screen {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+            background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+        }
+
+        .login-card {
+            background: var(--card-bg);
+            padding: 2.5rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .login-card h2 {
+            text-align: center;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .login-card p {
+            text-align: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.4rem;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: var(--primary-light);
+        }
+
+        .btn {
+            display: inline-block;
+            width: 100%;
+            padding: 0.75rem 1rem;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background: var(--primary-light);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            width: auto;
+            padding: 0.5rem 0.9rem;
+            font-size: 0.88rem;
+        }
+
+        .btn-outline:hover {
+            background: var(--bg-color);
+        }
+
+        .btn-success {
+            background: var(--success);
+        }
+
+        .btn-success:hover {
+            background: #15803d;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            width: auto;
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .error-msg {
+            color: var(--danger);
+            font-size: 0.85rem;
+            margin-bottom: 1rem;
+            text-align: center;
+            display: none;
+        }
+
+        .credentials-hint {
+            margin-top: 1.5rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        /* --- MAIN APP LAYOUT --- */
+        #app-screen {
+            display: none;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 1rem 1.5rem;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.25rem;
+        }
+
+        .user-controls {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-badge {
+            background: rgba(255,255,255,0.15);
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            max-width: 1400px;
+            width: 100%;
+            margin: 0 auto;
+            flex: 1;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- CALENDAR --- */
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.25rem;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .calendar-header h2 {
+            font-size: 1.2rem;
+            color: var(--primary);
+        }
+
+        .calendar-nav {
+            display: flex;
+            gap: 0.4rem;
+        }
+
+        .weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 0.4rem;
+        }
+
+        .day-cell {
+            aspect-ratio: 1 / 1;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.15s;
+            padding: 0.25rem;
+            position: relative;
+        }
+
+        .day-cell:hover:not(.empty) {
+            border-color: var(--primary-light);
+            background: #eff6ff;
+        }
+
+        .day-cell.empty {
+            border: none;
+            cursor: default;
+        }
+
+        .day-cell.selected {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            font-weight: bold;
+        }
+
+        .day-cell.today:not(.selected) {
+            border: 2px solid var(--primary-light);
+            font-weight: bold;
+        }
+
+        .day-number {
+            font-size: 1rem;
+        }
+
+        .day-badge {
+            font-size: 0.65rem;
+            margin-top: 2px;
+            padding: 1px 5px;
+            border-radius: 10px;
+            background: #dcfce7;
+            color: #166534;
+            font-weight: 600;
+        }
+
+        .day-cell.selected .day-badge {
+            background: rgba(255,255,255,0.25);
+            color: white;
+        }
+
+        /* --- SIDEBAR SUBJECT CHECKLIST --- */
+        .sidebar-header {
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .sidebar-header h3 {
+            color: var(--primary);
+            font-size: 1.15rem;
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .checklist-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .subject-list {
+            list-style: none;
+            overflow-y: auto;
+            max-height: 460px;
+            padding-right: 0.25rem;
+            flex: 1;
+        }
+
+        .subject-item {
+            display: flex;
+            align-items: center;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .subject-item:hover {
+            background: #f8fafc;
+        }
+
+        .subject-item.checked {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+        .subject-item input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            margin-right: 0.75rem;
+            accent-color: var(--success);
+            cursor: pointer;
+        }
+
+        .subject-item label {
+            flex: 1;
+            cursor: pointer;
+            font-size: 0.95rem;
+            user-select: none;
+        }
+
+        .subject-item.checked label {
+            text-decoration: line-through;
+            color: var(--text-muted);
+        }
+
+        .notes-section {
+            margin-top: 1rem;
+        }
+
+        .notes-section label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 0.35rem;
+            color: var(--text-muted);
+        }
+
+        .notes-section textarea {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            resize: vertical;
+            min-height: 55px;
+            font-size: 0.9rem;
+        }
+
+        .print-controls-box {
+            margin-top: 1.1rem;
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .print-range-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+        }
+
+        .print-range-row label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            white-space: nowrap;
+        }
+
+        .print-range-row select {
+            flex: 1;
+            padding: 0.45rem 0.65rem;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 0.88rem;
+            background: white;
+        }
+
+        .print-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.75rem;
+        }
+
+        /* --- RESPONSIVE DESIGN --- */
+        @media (max-width: 900px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .subject-list {
+                max-height: none;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .day-cell {
+                aspect-ratio: auto;
+                min-height: 48px;
+            }
+            .print-actions {
+                grid-template-columns: 1fr;
+            }
+            header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* --- PRINT LEDGER STYLES --- */
+        #print-area {
+            display: none;
+        }
+
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #print-area, #print-area * {
+                visibility: visible;
+            }
+            #print-area {
+                display: block;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 8px;
+                background: white;
+                color: black;
+            }
+            .ledger-header {
+                text-align: center;
+                border-bottom: 2px solid #000;
+                padding-bottom: 6px;
+                margin-bottom: 10px;
+            }
+            .ledger-header h2 {
+                font-size: 16px;
+                margin-bottom: 2px;
+            }
+            .ledger-header p {
+                font-size: 12px;
+            }
+            .ledger-meta {
+                display: flex;
+                justify-content: space-between;
+                margin-bottom: 10px;
+                font-size: 12px;
+            }
+            table.ledger-table {
+                width: 100%;
+                border-collapse: collapse;
+                margin-bottom: 12px;
+            }
+            table.ledger-table th, table.ledger-table td {
+                border: 1px solid #000;
+                padding: 4px 3px;
+                text-align: center;
+                font-size: 10px;
+            }
+            table.ledger-table th {
+                background-color: #e5e7eb !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                font-weight: bold;
+            }
+            table.ledger-table th.date-th {
+                writing-mode: vertical-rl;
+                transform: rotate(180deg);
+                height: 68px;
+                padding: 4px 2px;
+                font-size: 9.5px;
+                white-space: nowrap;
+            }
+            table.ledger-table td.work-col {
+                text-align: left;
+                padding-left: 6px;
+                font-weight: 600;
+                white-space: nowrap;
+            }
+            .ledger-notes {
+                border: 1px solid #000;
+                padding: 8px;
+                margin-top: 10px;
+                font-size: 12px;
+            }
+            .ledger-footer {
+                margin-top: 25px;
+                display: flex;
+                justify-content: space-between;
+                font-size: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOGIN VIEW -->
+    <div id="login-screen">
+        <div class="login-card">
+            <h2>Daily Work & Subject Ledger</h2>
+            <p>Sign in to access your date-wise checklist</p>
+            <div id="login-error" class="error-msg">Invalid User ID or Password</div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">Login ID</label>
+                    <input type="text" id="username" placeholder="e.g. admin1" required autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn">Login</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION VIEW -->
+    <div id="app-screen">
+        <header>
+            <h1>Daily Subject & Work Ledger</h1>
+            <div class="user-controls">
+                <span class="user-badge" id="current-user-display">User: admin1</span>
+                <button class="btn btn-danger" id="logout-btn">Logout</button>
+            </div>
+        </header>
+
+        <div class="main-container">
+            <!-- LEFT: CALENDAR -->
+            <div class="card">
+                <div class="calendar-header">
+                    <h2 id="month-year-title">Month Year</h2>
+                    <div class="calendar-nav">
+                        <button class="btn btn-outline" id="prev-month">< Prev</button>
+                        <button class="btn btn-outline" id="today-btn">Today</button>
+                        <button class="btn btn-outline" id="next-month">Next ></button>
+                    </div>
+                </div>
+                <div class="weekdays">
+                    <div>Sun</div>
+                    <div>Mon</div>
+                    <div>Tue</div>
+                    <div>Wed</div>
+                    <div>Thu</div>
+                    <div>Fri</div>
+                    <div>Sat</div>
+                </div>
+                <div class="calendar-grid" id="calendar-grid"></div>
+            </div>
+
+            <!-- RIGHT: SIDEBAR CHECKLIST -->
+            <div class="card">
+                <div class="sidebar-header">
+                    <h3 id="selected-date-title">Selected Date</h3>
+                    <span class="progress-text" id="progress-counter">0 / 17 Completed</span>
+                </div>
+
+                <div class="checklist-actions">
+                    <button class="btn btn-outline" id="check-all-btn">Check All</button>
+                    <button class="btn btn-outline" id="uncheck-all-btn">Clear All</button>
+                </div>
+
+                <ul class="subject-list" id="subject-list"></ul>
+
+                <div class="notes-section">
+                    <label for="daily-notes">Date-Wise Remarks / Ledger Notes:</label>
+                    <textarea id="daily-notes" placeholder="Add specific remarks for this date..."></textarea>
+                </div>
+
+                <div class="print-controls-box">
+                    <div class="print-range-row">
+                        <label for="print-range-select">Ledger Print Dates:</label>
+                        <select id="print-range-select">
+                            <option value="all">Full Month (01 to End)</option>
+                            <option value="1-15">First Half (01 to 15)</option>
+                            <option value="16-31">Second Half (16 to End)</option>
+                            <option value="1-10">Dates 01 to 10</option>
+                            <option value="11-20">Dates 11 to 20</option>
+                            <option value="21-31">Dates 21 to End</option>
+                        </select>
+                    </div>
+
+                    <div class="print-actions">
+                        <button class="btn btn-success" id="print-matrix-btn">Print Ledger Table</button>
+                        <button class="btn" id="print-day-btn">Print Selected Date Only</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- HIDDEN PRINT TEMPLATE -->
+    <div id="print-area"></div>
+
+    <script>
+        // =========================================================================
+        // 1. ADD / EDIT USERS, PASSWORDS & USER-SPECIFIC SUBJECTS HERE
+        // =========================================================================
+        const USER_CONFIG = {
+            "Mukesh": {
+                password: "123456789",
+                subjects: [
+                    "Exercise",
+                    "Pooja",
+                    "Hindi dictionary",
+                    "English Dictionary",
+                    "Supreme Court Criminal",
+                    "Supreme Court Civil",
+                    "JBCJ",
+                    "Legal Work",
+                    "Accounts",
+                    "Previous Year Balance Sheet",
+                    "Kalyan",
+                    "Book",
+                    "Jewelery Work",
+                    "Online Jewelery",
+                    "Youtube",
+                    "Big Godown",
+                    "Jewelery Showroom"
+                ]
+            },
+            "Vaibhav": {
+                password: "123456789",
+                subjects: [
+                    "English Dict.",
+                    "Pooja",
+                    "Advance Study",
+                    "Newspaper",
+                    "Maths",
+                    "School Chapter"
+                ]
+            },
+            "Birendra": {
+                password: "123456789",
+                subjects: [
+                    "Hindi dictionary",
+                    "English Dictionary",
+                    "Supreme Court Criminal",
+                    "Supreme Court Civil",
+                    "JBCJ",
+                    "Legal Work",
+                    "Book"
+                ]
+            }
+            // TO ADD A NEW USER, COPY THE BLOCK BELOW AND PASTE ABOVE THIS LINE:
+            /*
+            ,
+            "newuser1": {
+                password: "mypassword",
+                subjects: [
+                    "Subject 1",
+                    "Subject 2",
+                    "Subject 3"
+                ]
+            }
+            */
+        };
+
+        // --- 2. STATE MANAGEMENT ---
+        let currentUser = null;
+        let currentSubjects = []; // Holds subjects for the currently logged-in user
+        let currentDate = new Date(); // Tracks displayed month/year
+        let selectedDateStr = formatDateKey(new Date()); // Internal YYYY-MM-DD key
+
+        // --- 3. DOM ELEMENTS ---
+        const loginScreen = document.getElementById('login-screen');
+        const appScreen = document.getElementById('app-screen');
+        const loginForm = document.getElementById('login-form');
+        const loginError = document.getElementById('login-error');
+        const currentUserDisplay = document.getElementById('current-user-display');
+        const logoutBtn = document.getElementById('logout-btn');
+
+        const monthYearTitle = document.getElementById('month-year-title');
+        const calendarGrid = document.getElementById('calendar-grid');
+        const prevMonthBtn = document.getElementById('prev-month');
+        const nextMonthBtn = document.getElementById('next-month');
+        const todayBtn = document.getElementById('today-btn');
+
+        const selectedDateTitle = document.getElementById('selected-date-title');
+        const progressCounter = document.getElementById('progress-counter');
+        const subjectListEl = document.getElementById('subject-list');
+        const dailyNotesEl = document.getElementById('daily-notes');
+        const checkAllBtn = document.getElementById('check-all-btn');
+        const uncheckAllBtn = document.getElementById('uncheck-all-btn');
+
+        const printRangeSelect = document.getElementById('print-range-select');
+        const printMatrixBtn = document.getElementById('print-matrix-btn');
+        const printDayBtn = document.getElementById('print-day-btn');
+        const printArea = document.getElementById('print-area');
+
+        // --- 4. DATE & STORAGE HELPERS ---
+        function formatDateKey(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function formatDDMMYYYY(dateKey) {
+            const [y, m, d] = dateKey.split('-');
+            return `${d}-${m}-${y}`;
+        }
+
+        function formatDisplayDate(dateKey) {
+            const [y, m, d] = dateKey.split('-');
+            const dateObj = new Date(y, m - 1, d);
+            const weekday = dateObj.toLocaleDateString('en-IN', { weekday: 'short' });
+            return `${weekday}, ${d}-${m}-${y}`;
+        }
+
+        function getStorageKey() {
+            return `subject_ledger_data_${currentUser}`;
+        }
+
+        function loadUserData() {
+            const raw = localStorage.getItem(getStorageKey());
+            return raw ? JSON.parse(raw) : {};
+        }
+
+        function saveUserData(data) {
+            localStorage.setItem(getStorageKey(), JSON.stringify(data));
+        }
+
+        function getDayRecord(dateKey) {
+            const allData = loadUserData();
+            if (!allData[dateKey]) {
+                return { completed: [], notes: "" };
+            }
+            return allData[dateKey];
+        }
+
+        function saveDayRecord(dateKey, record) {
+            const allData = loadUserData();
+            allData[dateKey] = record;
+            saveUserData(allData);
+            renderCalendar();
+        }
+
+        // --- 5. AUTHENTICATION ---
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value;
+
+            if (USER_CONFIG[user] && USER_CONFIG[user].password === pass) {
+                currentUser = user;
+                currentSubjects = USER_CONFIG[user].subjects;
+                loginError.style.display = 'none';
+                loginScreen.style.display = 'none';
+                appScreen.style.display = 'flex';
+                currentUserDisplay.textContent = `Logged in: ${currentUser}`;
+                initApp();
+            } else {
+                loginError.style.display = 'block';
+            }
+        });
+
+        logoutBtn.addEventListener('click', () => {
+            currentUser = null;
+            currentSubjects = [];
+            document.getElementById('password').value = '';
+            appScreen.style.display = 'none';
+            loginScreen.style.display = 'flex';
+        });
+
+        // --- 6. CALENDAR RENDERING ---
+        function renderCalendar() {
+            calendarGrid.innerHTML = '';
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+
+            const monthNames = [
+                "January", "February", "March", "April", "May", "June",
+                "July", "August", "September", "October", "November", "December"
+            ];
+            monthYearTitle.textContent = `${monthNames[month]} ${year}`;
+
+            const firstDayIndex = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const todayKey = formatDateKey(new Date());
+            const allData = loadUserData();
+
+            for (let i = 0; i < firstDayIndex; i++) {
+                const emptyCell = document.createElement('div');
+                emptyCell.className = 'day-cell empty';
+                calendarGrid.appendChild(emptyCell);
+            }
+
+            for (let day = 1; day <= daysInMonth; day++) {
+                const dateKey = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+                const cell = document.createElement('div');
+                cell.className = 'day-cell';
+
+                if (dateKey === todayKey) cell.classList.add('today');
+                if (dateKey === selectedDateStr) cell.classList.add('selected');
+
+                const numEl = document.createElement('span');
+                numEl.className = 'day-number';
+                numEl.textContent = day;
+                cell.appendChild(numEl);
+
+                const record = allData[dateKey];
+                if (record && record.completed) {
+                    const validCount = record.completed.filter(s => currentSubjects.includes(s)).length;
+                    if (validCount > 0) {
+                        const badge = document.createElement('span');
+                        badge.className = 'day-badge';
+                        badge.textContent = `${validCount}/${currentSubjects.length}`;
+                        cell.appendChild(badge);
+                    }
+                }
+
+                cell.addEventListener('click', () => {
+                    selectedDateStr = dateKey;
+                    renderCalendar();
+                    renderSidebar();
+                });
+
+                calendarGrid.appendChild(cell);
+            }
+        }
+
+        // --- 7. SIDEBAR RENDERING ---
+        function renderSidebar() {
+            selectedDateTitle.textContent = formatDisplayDate(selectedDateStr);
+            const record = getDayRecord(selectedDateStr);
+            const validCompletedCount = record.completed.filter(s => currentSubjects.includes(s)).length;
+            progressCounter.textContent = `${validCompletedCount} / ${currentSubjects.length} Completed`;
+            dailyNotesEl.value = record.notes || "";
+
+            subjectListEl.innerHTML = '';
+
+            currentSubjects.forEach((subject, idx) => {
+                const isChecked = record.completed.includes(subject);
+                const li = document.createElement('li');
+                li.className = `subject-item ${isChecked ? 'checked' : ''}`;
+
+                const checkbox = document.createElement('input');
+                checkbox.type = 'checkbox';
+                checkbox.id = `subj-${idx}`;
+                checkbox.checked = isChecked;
+
+                const label = document.createElement('label');
+                label.htmlFor = `subj-${idx}`;
+                label.textContent = `${idx + 1}. ${subject}`;
+
+                li.appendChild(checkbox);
+                li.appendChild(label);
+
+                li.addEventListener('click', (e) => {
+                    if (e.target !== checkbox) {
+                        checkbox.checked = !checkbox.checked;
+                    }
+                    toggleSubject(subject, checkbox.checked);
+                });
+
+                subjectListEl.appendChild(li);
+            });
+        }
+
+        function toggleSubject(subject, isChecked) {
+            const record = getDayRecord(selectedDateStr);
+            if (isChecked && !record.completed.includes(subject)) {
+                record.completed.push(subject);
+            } else if (!isChecked) {
+                record.completed = record.completed.filter(s => s !== subject);
+            }
+            saveDayRecord(selectedDateStr, record);
+            renderSidebar();
+        }
+
+        dailyNotesEl.addEventListener('input', () => {
+            const record = getDayRecord(selectedDateStr);
+            record.notes = dailyNotesEl.value;
+            saveDayRecord(selectedDateStr, record);
+        });
+
+        checkAllBtn.addEventListener('click', () => {
+            const record = getDayRecord(selectedDateStr);
+            record.completed = [...currentSubjects];
+            saveDayRecord(selectedDateStr, record);
+            renderSidebar();
+        });
+
+        uncheckAllBtn.addEventListener('click', () => {
+            const record = getDayRecord(selectedDateStr);
+            record.completed = [];
+            saveDayRecord(selectedDateStr, record);
+            renderSidebar();
+        });
+
+        // --- 8. NAVIGATION CONTROLS ---
+        prevMonthBtn.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() - 1);
+            renderCalendar();
+        });
+
+        nextMonthBtn.addEventListener('click', () => {
+            currentDate.setMonth(currentDate.getMonth() + 1);
+            renderCalendar();
+        });
+
+        todayBtn.addEventListener('click', () => {
+            currentDate = new Date();
+            selectedDateStr = formatDateKey(currentDate);
+            renderCalendar();
+            renderSidebar();
+        });
+
+        // --- 9. PRINT MATRIX TABLE LEDGER (S.No | Work | Date Columns) ---
+        printMatrixBtn.addEventListener('click', () => {
+            const year = currentDate.getFullYear();
+            const month = currentDate.getMonth();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const rangeVal = printRangeSelect.value;
+
+            let startDay = 1;
+            let endDay = daysInMonth;
+
+            if (rangeVal === '1-15') {
+                startDay = 1;
+                endDay = Math.min(15, daysInMonth);
+            } else if (rangeVal === '16-31') {
+                startDay = 16;
+                endDay = daysInMonth;
+            } else if (rangeVal === '1-10') {
+                startDay = 1;
+                endDay = Math.min(10, daysInMonth);
+            } else if (rangeVal === '11-20') {
+                startDay = 11;
+                endDay = Math.min(20, daysInMonth);
+            } else if (rangeVal === '21-31') {
+                startDay = 21;
+                endDay = daysInMonth;
+            }
+
+            const dateCols = [];
+            for (let d = startDay; d <= endDay; d++) {
+                const dd = String(d).padStart(2, '0');
+                const mm = String(month + 1).padStart(2, '0');
+                const yyyy = String(year);
+                dateCols.push({
+                    storageKey: `${yyyy}-${mm}-${dd}`,
+                    formattedDate: `${dd}-${mm}-${yyyy}`
+                });
+            }
+
+            const allData = loadUserData();
+            const monthName = currentDate.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+            const colTotals = new Array(dateCols.length).fill(0);
+
+            const bodyRowsHtml = currentSubjects.map((subj, idx) => {
+                let rowCompleted = 0;
+                const cellsHtml = dateCols.map((col, cIdx) => {
+                    const rec = allData[col.storageKey];
+                    const isDone = rec && rec.completed && rec.completed.includes(subj);
+                    if (isDone) {
+                        rowCompleted++;
+                        colTotals[cIdx]++;
+                    }
+                    return `<td>${isDone ? '✔' : ''}</td>`;
+                }).join('');
+
+                return `
+                    <tr>
+                        <td style="width: 32px;">${idx + 1}</td>
+                        <td class="work-col">${subj}</td>
+                        ${cellsHtml}
+                        <td style="font-weight: bold;">${rowCompleted}/${dateCols.length}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            const isWideTable = dateCols.length > 15;
+
+            printArea.innerHTML = `
+                <style>@page { size: landscape; margin: 8mm; }</style>
+                <div class="ledger-header">
+                    <h2>WORK & SUBJECT COMPLETION LEDGER</h2>
+                    <p>${monthName} (${dateCols[0].formattedDate} to ${dateCols[dateCols.length - 1].formattedDate})</p>
+                </div>
+                <div class="ledger-meta">
+                    <div><strong>User Account:</strong> ${currentUser}</div>
+                    <div><strong>Printed On:</strong> ${formatDDMMYYYY(formatDateKey(new Date()))}</div>
+                </div>
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th>S.No</th>
+                            <th>Work to be Done / Subject</th>
+                            ${dateCols.map(c => `<th class="${isWideTable ? 'date-th' : ''}">${c.formattedDate}</th>`).join('')}
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${bodyRowsHtml}
+                        <tr>
+                            <td>-</td>
+                            <td class="work-col">Daily Completed Total</td>
+                            ${colTotals.map(t => `<td><strong>${t}</strong></td>`).join('')}
+                            <td>-</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="ledger-footer">
+                    <div>Checked By: Vaibhav Banka Developers Pvt.(Ltd)</div>
+                    <div>Authorized Signature: Vaibhav</div>
+                </div>
+            `;
+
+            window.print();
+        });
+
+        // --- 10. PRINT SINGLE SELECTED DATE ---
+        printDayBtn.addEventListener('click', () => {
+            const record = getDayRecord(selectedDateStr);
+            const displayDate = formatDDMMYYYY(selectedDateStr);
+            const validCompletedCount = record.completed.filter(s => currentSubjects.includes(s)).length;
+
+            let rowsHtml = currentSubjects.map((subj, idx) => {
+                const done = record.completed.includes(subj);
+                return `
+                    <tr>
+                        <td style="width: 50px; padding: 6px; font-size: 12px;">${idx + 1}</td>
+                        <td class="work-col" style="padding: 6px; font-size: 12px;">${subj}</td>
+                        <td style="width: 140px; padding: 6px; font-size: 12px; font-weight: bold;">
+                            ${done ? '✔ COMPLETED' : '☐ PENDING'}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+
+            printArea.innerHTML = `
+                <style>@page { size: portrait; margin: 12mm; }</style>
+                <div class="ledger-header">
+                    <h2>DAILY WORK & SUBJECT LEDGER</h2>
+                    <p>Date: ${displayDate}</p>
+                </div>
+                <div class="ledger-meta">
+                    <div><strong>Ledger Date:</strong> ${displayDate}</div>
+                    <div><strong>Prepared By:</strong> ${currentUser}</div>
+                    <div><strong>Completed:</strong> ${validCompletedCount} / ${currentSubjects.length}</div>
+                </div>
+                <table class="ledger-table">
+                    <thead>
+                        <tr>
+                            <th style="padding: 6px; font-size: 12px;">S.No</th>
+                            <th style="padding: 6px; font-size: 12px;">Work to be Done / Subject</th>
+                            <th style="padding: 6px; font-size: 12px;">Status (${displayDate})</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${rowsHtml}
+                    </tbody>
+                </table>
+                <div class="ledger-notes">
+                    <strong>Remarks / Notes:</strong><br>
+                    ${record.notes ? record.notes.replace(/\n/g, '<br>') : 'No remarks recorded for this date.'}
+                </div>
+                <div class="ledger-footer">
+                    <div>Printed on: ${formatDDMMYYYY(formatDateKey(new Date()))}</div>
+                    <div>Authorized Signature: Vaibhav</div>
+                </div>
+            `;
+
+            window.print();
+        });
+
+        function initApp() {
+            renderCalendar();
+            renderSidebar();
+        }
+    </script>
+</body>
+</html>
